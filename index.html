@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <title>Vegus Cinema</title>
+</head>
+<body class="home-page">
+
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <a href="index.html" class="logo">
+      <span class="logo-icon"><i class="bi bi-film"></i></span>
+      <span class="logo-text"><span class="accent">Vegus</span> Cinema</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Now Showing</a>
+      <a href="#" class="nav-link">Coming Soon</a>
+      <a href="#" class="nav-link">My Tickets</a>
+    </div>
+    <div class="nav-actions">
+      <button aria-label="Search"><i class="bi bi-search"></i></button>
+      <button aria-label="Profile"><i class="bi bi-person-circle"></i></button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <h1 class="hero-title">Now <span class="accent">Showing</span></h1>
+    <p class="hero-sub">Select a movie to book your seats instantly</p>
+  </header>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <i class="bi bi-search"></i>
+    <input type="text" id="search-input" placeholder="Search movies, genres, languages…" aria-label="Search movies">
+  </div>
+
+  <!-- Movie Grid -->
+  <main class="cards-grid" id="movies-grid" aria-label="Movie listing">
+    <!-- Populated by JavaScript -->
+  </main>
+
+  <!-- No results message -->
+  <p id="no-results" style="display:none; text-align:center; color:var(--muted); padding:40px; font-size:0.9rem;">
+    No movies found for "<span id="search-query"></span>"
+  </p>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>© 2024 Vegus Cinema &nbsp;|&nbsp; Made with <span style="color:var(--red)">&#9829;</span> for BSc Final Year Project</p>
+  </footer>
+
+  <script src="movies-data.js"></script>
+  <script>
+    const grid = document.getElementById('movies-grid');
+    const searchInput = document.getElementById('search-input');
+    const noResults = document.getElementById('no-results');
+    const searchQuery = document.getElementById('search-query');
+
+    function renderMovies(list) {
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        noResults.style.display = 'block';
+        searchQuery.textContent = searchInput.value;
+        return;
+      }
+      noResults.style.display = 'none';
+
+      list.forEach((movie, i) => {
+        const card = document.createElement('a');
+        card.href = `book.html?movie=${encodeURIComponent(movie.id)}`;
+        card.className = 'movie-card';
+        card.setAttribute('aria-label', `Book tickets for ${movie.title}`);
+        card.style.animationDelay = `${i * 0.04}s`;
+
+        card.innerHTML = `
+          <div class="card-img-wrap">
+            <div class="img-placeholder" id="ph-${movie.id}">
+              <i class="bi bi-film"></i>
+              <span>${movie.title}</span>
+            </div>
+            <img
+              src="${movie.poster}"
+              alt="${movie.title} movie poster"
+              loading="lazy"
+              onload="document.getElementById('ph-${movie.id}').style.display='none'"
+              onerror="this.style.display='none'"
+            >
+            <div class="card-overlay">
+              <span class="card-genre">${movie.genre}</span>
+              <span class="card-rating">${movie.rating}</span>
+              <div class="card-cta">
+                <i class="bi bi-ticket-perforated-fill"></i> Book Now
+              </div>
+            </div>
+          </div>
+          <div class="card-info">
+            <h3 class="card-title">${movie.title}</h3>
+            <span class="card-duration"><i class="bi bi-clock"></i> ${movie.duration}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Initial render
+    renderMovies(MOVIES);
+
+    // Live search
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) { renderMovies(MOVIES); return; }
+      const filtered = MOVIES.filter(m =>
+        m.title.toLowerCase().includes(q) ||
+        m.genre.toLowerCase().includes(q) ||
+        m.language.toLowerCase().includes(q) ||
+        m.director.toLowerCase().includes(q)
+      );
+      renderMovies(filtered);
+    });
+  </script>
+</body>
+</html>
